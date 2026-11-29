@@ -1,6 +1,6 @@
 import unittest
 
-from cli import find_risky_ports, suggest_fix
+from cli import find_risky_ports, service_name, suggest_fix
 
 
 class FindRiskyPortsTests(unittest.TestCase):
@@ -23,6 +23,10 @@ class FindRiskyPortsTests(unittest.TestCase):
     def test_empty_input(self):
         self.assertEqual(find_risky_ports([]), [])
 
+    def test_new_ports_are_detected(self):
+        lines = ["open_ports: 445,6379\n"]
+        self.assertEqual(find_risky_ports(lines), ["445", "6379"])
+
 
 class SuggestFixTests(unittest.TestCase):
     def test_rdp_fix_mentions_vpn(self):
@@ -33,3 +37,11 @@ class SuggestFixTests(unittest.TestCase):
 
     def test_unknown_port(self):
         self.assertEqual(suggest_fix("9999"), "No known fix.")
+
+
+class ServiceNameTests(unittest.TestCase):
+    def test_service_name(self):
+        self.assertEqual(service_name("3389"), "RDP")
+
+    def test_unknown_service(self):
+        self.assertEqual(service_name("9999"), "Unknown")

@@ -1,6 +1,18 @@
 import argparse
 import sys
 
+RISKY_PORTS = {
+    "21": {"service": "FTP", "fix": "Disable FTP, use SFTP instead."},
+    "23": {"service": "Telnet", "fix": "Disable Telnet, use SSH instead."},
+    "445": {"service": "SMB", "fix": "Block SMB from the internet and keep systems patched."},
+    "1433": {"service": "MSSQL", "fix": "Do not expose the database to the internet. Allow only trusted hosts."},
+    "3306": {"service": "MySQL", "fix": "Do not expose the database to the internet. Allow only trusted hosts."},
+    "3389": {"service": "RDP", "fix": "Close RDP to the internet, use VPN instead."},
+    "5900": {"service": "VNC", "fix": "Close VNC to the internet, use a VPN or SSH tunnel instead."},
+    "6379": {"service": "Redis", "fix": "Bind Redis to localhost and require a password."},
+    "27017": {"service": "MongoDB", "fix": "Turn on authentication and do not expose it to the internet."},
+}
+
 
 def load_data(path):
     with open(path) as f:
@@ -8,24 +20,22 @@ def load_data(path):
 
 
 def find_risky_ports(lines):
-    risky_ports = ["3389", "23", "21"]
     found = []
     for line in lines:
         if "open_ports" in line:
             ports = line.split(":")[1].strip().split(",")
             for p in ports:
-                if p in risky_ports:
+                if p in RISKY_PORTS:
                     found.append(p)
     return found
 
 
+def service_name(port):
+    return RISKY_PORTS.get(port, {}).get("service", "Unknown")
+
+
 def suggest_fix(port):
-    fixes = {
-        "3389": "Close RDP to the internet, use VPN instead.",
-        "23": "Disable Telnet, use SSH instead.",
-        "21": "Disable FTP, use SFTP instead.",
-    }
-    return fixes.get(port, "No known fix.")
+    return RISKY_PORTS.get(port, {}).get("fix", "No known fix.")
 
 
 def main():
@@ -54,11 +64,11 @@ def main():
     risky = find_risky_ports(data)
     print("Risky ports found:", risky)
     for port in risky:
-        print(f"Port {port}: {suggest_fix(port)}")
+        print(f"Port {port} ({service_name(port)}): {suggest_fix(port)}")
 
     with open(args.output, "w") as f:
         for port in risky:
-            f.write(f"Port {port}: {suggest_fix(port)}\n")
+            f.write(f"Port {port} ({service_name(port)}): {suggest_fix(port)}\n")
 
     print(f"Report saved to {args.output}")
     return 0
