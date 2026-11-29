@@ -26,11 +26,16 @@ Risky ports found: ['3389']
 Port 3389: Close RDP to the internet, use VPN instead.
 Report saved to report.txt
 ```
+## Run the tests
+
+```
+python -m unittest -v
+```
 ## Roadmap
 
 - [x] Choose the input file from the command line
 - [ ] Show the host for each risky port
 - [ ] Add more risky ports
-- [ ] Add tests
+- [x] Add tests
 - [ ] Severity levels
 - [ ] JSON and HTML reports
