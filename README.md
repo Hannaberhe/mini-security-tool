@@ -37,5 +37,5 @@ python -m unittest -v
 - [ ] Show the host for each risky port
 - [ ] Add more risky ports
 - [x] Add tests
-- [ ] Severity levels
+- [x] Severity levels
 - [ ] JSON and HTML reports
