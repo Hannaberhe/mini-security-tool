@@ -13,6 +13,18 @@ RISKY_PORTS = {
     "27017": {"service": "MongoDB", "fix": "Turn on authentication and do not expose it to the internet."},
 }
 
+SEVERITY = {
+    "3389": "High",
+    "23": "High",
+    "445": "High",
+    "6379": "High",
+    "27017": "High",
+    "21": "Medium",
+    "1433": "Medium",
+    "3306": "Medium",
+    "5900": "Medium",
+}
+
 
 def load_data(path):
     with open(path) as f:
@@ -36,6 +48,14 @@ def service_name(port):
 
 def suggest_fix(port):
     return RISKY_PORTS.get(port, {}).get("fix", "No known fix.")
+
+
+def severity(port):
+    return SEVERITY.get(port, "Low")
+
+
+def format_finding(port):
+    return f"[{severity(port)}] Port {port} ({service_name(port)}): {suggest_fix(port)}"
 
 
 def main():
@@ -64,11 +84,11 @@ def main():
     risky = find_risky_ports(data)
     print("Risky ports found:", risky)
     for port in risky:
-        print(f"Port {port} ({service_name(port)}): {suggest_fix(port)}")
+        print(format_finding(port))
 
     with open(args.output, "w") as f:
         for port in risky:
-            f.write(f"Port {port} ({service_name(port)}): {suggest_fix(port)}\n")
+            f.write(format_finding(port) + "\n")
 
     print(f"Report saved to {args.output}")
     return 0

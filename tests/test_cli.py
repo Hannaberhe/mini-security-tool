@@ -1,6 +1,6 @@
 import unittest
 
-from cli import find_risky_ports, service_name, suggest_fix
+from cli import find_risky_ports, format_finding, service_name, severity, suggest_fix
 
 
 class FindRiskyPortsTests(unittest.TestCase):
@@ -45,3 +45,20 @@ class ServiceNameTests(unittest.TestCase):
 
     def test_unknown_service(self):
         self.assertEqual(service_name("9999"), "Unknown")
+
+
+class SeverityTests(unittest.TestCase):
+    def test_rdp_is_high(self):
+        self.assertEqual(severity("3389"), "High")
+
+    def test_ftp_is_medium(self):
+        self.assertEqual(severity("21"), "Medium")
+
+    def test_unknown_port_is_low(self):
+        self.assertEqual(severity("9999"), "Low")
+
+
+class FormatFindingTests(unittest.TestCase):
+    def test_format_finding(self):
+        expected = "[High] Port 3389 (RDP): " + suggest_fix("3389")
+        self.assertEqual(format_finding("3389"), expected)
