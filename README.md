@@ -5,11 +5,17 @@ and suggests a fix for each one.
 
 ## What it checks
 
-| Port | Service | Fix |
-|------|---------|-----|
-| 3389 | RDP | Close RDP to the internet, use VPN instead |
-| 23 | Telnet | Disable Telnet, use SSH instead |
-| 21 | FTP | Disable FTP, use SFTP instead |
+| Port | Service | Severity | Fix |
+|------|---------|----------|-----|
+| 21 | FTP | Medium | Disable FTP, use SFTP instead |
+| 23 | Telnet | High | Disable Telnet, use SSH instead |
+| 445 | SMB | High | Block SMB from the internet and keep systems patched |
+| 1433 | MSSQL | Medium | Do not expose the database to the internet |
+| 3306 | MySQL | Medium | Do not expose the database to the internet |
+| 3389 | RDP | High | Close RDP to the internet, use VPN instead |
+| 5900 | VNC | Medium | Close VNC to the internet, use a VPN or SSH tunnel |
+| 6379 | Redis | High | Bind Redis to localhost and require a password |
+| 27017 | MongoDB | High | Turn on authentication |
 
 ## How to run
 
@@ -21,21 +27,34 @@ python cli.py --help
 ```
 
 By default the tool reads `scan/sample_data.txt` and writes `report.txt`.
+
+## Example output
+
 ```
 Risky ports found: ['3389']
-Port 3389: Close RDP to the internet, use VPN instead.
+[High] Port 3389 (RDP): Close RDP to the internet, use VPN instead.
 Report saved to report.txt
 ```
+
+## Severity
+
+| Level | Ports | Why |
+|-------|-------|-----|
+| High | 3389, 23, 445, 6379, 27017 | Often used by attackers for direct access |
+| Medium | 21, 1433, 3306, 5900 | Risky when open to the internet |
+| Low | other known ports | Lower risk |
+
 ## Run the tests
 
 ```
 python -m unittest -v
 ```
+
 ## Roadmap
 
 - [x] Choose the input file from the command line
 - [ ] Show the host for each risky port
-- [ ] Add more risky ports
+- [x] Add more risky ports
 - [x] Add tests
 - [x] Severity levels
 - [ ] JSON and HTML reports
