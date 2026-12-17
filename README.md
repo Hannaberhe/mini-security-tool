@@ -23,10 +23,12 @@ and suggests a fix for each one.
 python cli.py
 python cli.py path/to/scan_data.txt
 python cli.py scan/sample_data.txt -o my_report.txt
+python cli.py --format json
 python cli.py --help
 ```
 
 By default the tool reads `scan/sample_data.txt` and writes `report.txt`.
+With `--format json` it writes `report.json`.
 
 ## Example output
 
@@ -34,6 +36,19 @@ By default the tool reads `scan/sample_data.txt` and writes `report.txt`.
 Risky ports found: ['3389']
 [High] Port 3389 (RDP): Close RDP to the internet, use VPN instead.
 Report saved to report.txt
+```
+
+## JSON report
+
+```
+[
+  {
+    "port": "3389",
+    "service": "RDP",
+    "severity": "High",
+    "fix": "Close RDP to the internet, use VPN instead."
+  }
+]
 ```
 
 ## Severity
@@ -57,4 +72,5 @@ python -m unittest -v
 - [x] Add more risky ports
 - [x] Add tests
 - [x] Severity levels
-- [ ] JSON and HTML reports
+- [x] JSON report
+- [ ] HTML report
