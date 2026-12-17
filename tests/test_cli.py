@@ -1,6 +1,18 @@
+import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
-from cli import find_risky_ports, format_finding, service_name, severity, suggest_fix
+import cli
+from cli import (
+    build_findings,
+    find_risky_ports,
+    format_finding,
+    service_name,
+    severity,
+    suggest_fix,
+)
 
 
 class FindRiskyPortsTests(unittest.TestCase):
@@ -62,3 +74,35 @@ class FormatFindingTests(unittest.TestCase):
     def test_format_finding(self):
         expected = "[High] Port 3389 (RDP): " + suggest_fix("3389")
         self.assertEqual(format_finding("3389"), expected)
+
+
+class BuildFindingsTests(unittest.TestCase):
+    def test_build_findings(self):
+        self.assertEqual(
+            build_findings(["3389"]),
+            [{
+                "port": "3389",
+                "service": "RDP",
+                "severity": "High",
+                "fix": suggest_fix("3389"),
+            }],
+        )
+
+    def test_build_findings_empty(self):
+        self.assertEqual(build_findings([]), [])
+
+
+class JsonReportTests(unittest.TestCase):
+    def test_json_report_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_path = os.path.join(tmp, "data.txt")
+            out_path = os.path.join(tmp, "out.json")
+            with open(data_path, "w") as f:
+                f.write("open_ports: 3389,80\n")
+            args = ["cli.py", data_path, "-f", "json", "-o", out_path]
+            with mock.patch("sys.argv", args):
+                self.assertEqual(cli.main(), 0)
+            with open(out_path) as f:
+                result = json.load(f)
+        self.assertEqual(result[0]["port"], "3389")
+        self.assertEqual(result[0]["severity"], "High")

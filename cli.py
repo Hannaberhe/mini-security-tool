@@ -1,4 +1,5 @@
 import argparse
+import json
 import sys
 
 RISKY_PORTS = {
@@ -58,6 +59,18 @@ def format_finding(port):
     return f"[{severity(port)}] Port {port} ({service_name(port)}): {suggest_fix(port)}"
 
 
+def build_findings(ports):
+    return [
+        {
+            "port": port,
+            "service": service_name(port),
+            "severity": severity(port),
+            "fix": suggest_fix(port),
+        }
+        for port in ports
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Find risky open ports and suggest fixes."
@@ -70,8 +83,14 @@ def main():
     )
     parser.add_argument(
         "-o", "--output",
-        default="report.txt",
-        help="path for the report file (default: report.txt)",
+        default=None,
+        help="report file (default: report.txt, or report.json for JSON)",
+    )
+    parser.add_argument(
+        "-f", "--format",
+        choices=["text", "json"],
+        default="text",
+        help="report format (default: text)",
     )
     args = parser.parse_args()
 
@@ -86,11 +105,16 @@ def main():
     for port in risky:
         print(format_finding(port))
 
-    with open(args.output, "w") as f:
-        for port in risky:
-            f.write(format_finding(port) + "\n")
+    output = args.output or ("report.json" if args.format == "json" else "report.txt")
+    with open(output, "w") as f:
+        if args.format == "json":
+            json.dump(build_findings(risky), f, indent=2)
+            f.write("\n")
+        else:
+            for port in risky:
+                f.write(format_finding(port) + "\n")
 
-    print(f"Report saved to {args.output}")
+    print(f"Report saved to {output}")
     return 0
 
 
