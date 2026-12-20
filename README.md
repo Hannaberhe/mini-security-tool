@@ -1,5 +1,7 @@
 # Mini Security Tool
 
+![Tests](https://github.com/Hannaberhe/mini-security-tool/actions/workflows/tests.yml/badge.svg)
+
 A small Python tool that reads scan data, finds risky open ports,
 and suggests a fix for each one.
 
